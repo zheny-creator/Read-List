@@ -1,10 +1,10 @@
+#pragma once          // Для того, чтобы компилятор не включал этот файл дважды
 #include <iostream>   // Для ввода/вывода (cout, cin)
 #include <vector>     // Для работы с динамическими массивами
 #include <string>     // Для работы со строками
 #include <fstream>    // Для работы с файлами
 #include <filesystem> // Для работы с файловой системой
 #include "json.hpp"   // Для работы с JSON
-#pragma once          // Для того, чтобы компилятор не включал этот файл дважды
 
 using namespace std;
 using json = nlohmann::json;
@@ -21,7 +21,7 @@ private:              // Поля доступны внутри класса и 
 
 public:
     // Конструктор
-    Book(const int &id, const string &name, const string &author, const string &genre, const string &name_list, int year) : id(id), name(name), author(author), genre(genre), year(year) {}
+    Book(const int &id, const string &name, const string &author, const string &genre, const string &name_list, int year) : id(id), name(name), author(author), genre(genre), name_list(name_list), year(year) {}
 
     // Добавление книги в список
     void add_book(const int &id, const string &name, const string &author, const string &genre, const string &name_list, int year)
@@ -77,9 +77,9 @@ private:
 public:
     List(const string &new_name_list, const string &old_name_list) : new_name_list(new_name_list), old_name_list(old_name_list) {}
 
-    void change_name_list(const string &new_name_list, const string &old_name_list)
+    void change_name_list(const string &old_name_list, const string &new_name_list)
     {
-        fs::rename(new_name_list + ".json", old_name_list + ".json");
+        fs::rename(old_name_list + ".json", new_name_list + ".json");
     }
 };
 class New_data // Класс для работы с данными
