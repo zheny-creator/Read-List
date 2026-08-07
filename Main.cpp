@@ -188,7 +188,7 @@ int main()
             std::cout << "Введите старое значение: ";
             std::getline(std::cin, old_data);
 
-            New_data data(id == id ? name : name, name_list, old_data, new_data, id);
+            New_data data(name, name_list, old_data, new_data, id);
             if (data.change_data(name, name_list, old_data, new_data, id))
                 std::cout << "Книга обновлена!\n";
             continue;
