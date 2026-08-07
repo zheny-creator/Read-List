@@ -1,186 +1,239 @@
-#include "Classes.hpp" // Здесь лежат классы
+#include "Classes.hpp"
+#include <limits>
+#include <iostream>
+#include <string>
 
 int main()
 {
-    int choice;                                                                              // Переменная для выбора действия
-    string name, author, genre, name_list, new_name_list, new_data, old_data, old_name_list; // Переменные для хранения данных
-    int year,
-        id;      // Переменная для хранения года издания
-    while (true) // Бесконечный цикл
+    int choice;
+    std::string name, author, genre, name_list, new_name_list, new_data, old_data, old_name_list;
+    int year, id;
+
+    while (true)
     {
-        cout << "\n=== Меню ===\n";
-        cout << "1: Создать список книг\n";
-        cout << "2: Добавить книгу в существующий список\n";
-        cout << "3: Изменить книгу в списке\n";
-        cout << "4: Выйти\n";
-        cout << "5: О программе\n";
-        cout << "6: Изменение названия списка\n";
-        cout << "Введите номер действия: ";
-        cin >> choice; // Ввод выбора действия
-        cin.ignore();  // Очистка буфера ввода
+        std::cout << "\n=== Меню ===\n"
+                  << "1: Создать список книг\n"
+                  << "2: Добавить книгу в существующий список\n"
+                  << "3: Изменить книгу в списке\n"
+                  << "4: Выйти\n"
+                  << "5: О программе\n"
+                  << "6: Изменение названия списка\n"
+                  << "Введите номер действия: ";
 
-        if (choice == 1) // Если выбрано создание списка книг
+        if (!(std::cin >> choice))
         {
-            cout << "Введите id: ";
-            cin >> id;
-            if (cin.fail())
-            {
-                cin.clear();
-                cin.ignore(numeric_limits<streamsize>::max(), '\n');
-                cout << "Ошибка ввода! Введите число.\n";
-                continue;
-            }
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            cout << "Введите название списка: ";
-            getline(cin, name_list);
-            if (name_list.empty())
-            {
-                cout << "Название списка не может быть пустым!\n";
-                continue;
-            } // Если название списка пустое
-            cout << "Введите название книги: ";
-            getline(cin, name);
-            if (name.empty())
-            {
-                cout << "Название книги не может быть пустым!\n";
-                continue;
-            }
-            cout << "Введите автора: ";
-            getline(cin, author);
-            if (author.empty())
-            {
-                cout << "Автор не может быть пустым!\n";
-                continue;
-            } // Если автор не указан
-            cout << "Введите жанр: ";
-            getline(cin, genre);
-            if (genre.empty())
-            {
-                cout << "Жанр не может быть пустым!\n";
-                continue;
-            } // Если жанр не указан
-            cout << "Введите год издания: ";
-            cin >> year;
-            if (cin.fail())
-            {
-                cin.clear();
-                cin.ignore(numeric_limits<streamsize>::max(), '\n');
-                cout << "Ошибка ввода! Введите число.\n";
-                continue;
-            }
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            Book book1(id, name, author, genre, name_list, year);
-            book1.add_book(id, name, author, genre, name_list, year);
-            cout << "Список создан!\n";
+            std::cin.clear();
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            std::cout << "Ошибка ввода! Введите число от 1 до 6.\n";
             continue;
         }
-        else if (choice == 2) // Если выбрано добавление книги в существующий список
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+
+        if (choice == 1)
         {
-            cout << "Введите название списка: ";
-            getline(cin, name_list);
+            std::cout << "Введите id: ";
+            if (!(std::cin >> id))
+            {
+                std::cin.clear();
+                std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+                std::cout << "Ошибка ввода! Введите число.\n";
+                continue;
+            }
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+
+            std::cout << "Введите название списка: ";
+            std::getline(std::cin, name_list);
             if (name_list.empty())
             {
-                cout << "Название списка не может быть пустым!\n";
+                std::cout << "Название списка не может быть пустым!\n";
                 continue;
             }
 
-            cout << "Введите id: ";
-            cin >> id;
-            if (cin.fail())
-            {
-                cin.clear();
-                cin.ignore(numeric_limits<streamsize>::max(), '\n');
-                cout << "Ошибка ввода! Введите число.\n";
-                continue;
-            }
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            cout << "Введите название книги: ";
-            getline(cin, name);
+            std::cout << "Введите название книги: ";
+            std::getline(std::cin, name);
             if (name.empty())
             {
-                cout << "Название книги не может быть пустым!\n";
+                std::cout << "Название книги не может быть пустым!\n";
                 continue;
             }
-            cout << "Введите автора: ";
-            getline(cin, author);
+
+            std::cout << "Введите автора: ";
+            std::getline(std::cin, author);
             if (author.empty())
             {
-                cout << "Автор не может быть пустым!\n";
+                std::cout << "Автор не может быть пустым!\n";
                 continue;
             }
-            cout << "Введите жанр: ";
-            getline(cin, genre);
+
+            std::cout << "Введите жанр: ";
+            std::getline(std::cin, genre);
             if (genre.empty())
             {
-                cout << "Жанр не может быть пустым!\n";
+                std::cout << "Жанр не может быть пустым!\n";
                 continue;
             }
-            cout << "Введите год издания: ";
-            cin >> year;
-            if (cin.fail())
+
+            std::cout << "Введите год издания: ";
+            if (!(std::cin >> year))
             {
-                cin.clear();
-                cin.ignore(numeric_limits<streamsize>::max(), '\n');
-                cout << "Ошибка ввода! Введите число.\n";
+                std::cin.clear();
+                std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+                std::cout << "Ошибка ввода! Введите число.\n";
                 continue;
             }
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            Book book1(id, name, author, genre, name_list, year);
-            book1.add_book_to_list(id, name_list, name, author, genre, year);
-            cout << "Список обновлен!\n";
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+
+            Book book(id, name, author, genre, name_list, year);
+            if (book.add_book(id, name, author, genre, name_list, year))
+                std::cout << "Список создан!\n";
             continue;
         }
-        else if (choice == 3) // Если выбрано изменение книги в списке
+
+        if (choice == 2)
         {
-            cout << "Введите название списка: ";
-            getline(cin, name_list);
+            std::cout << "Введите название списка: ";
+            std::getline(std::cin, name_list);
             if (name_list.empty())
             {
-                cout << "Название списка не может быть пустым!\n";
-            }
-            cout << "Введите id книги: ";
-            cin >> id;
-            if (cin.fail())
-            {
-                cin.clear();
-                cin.ignore(numeric_limits<streamsize>::max(), '\n');
-                cout << "Ошибка ввода! Введите число.\n";
+                std::cout << "Название списка не может быть пустым!\n";
                 continue;
             }
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            cout << "Введите название того, что хотите изменить (пример на английском: name, genre, year, author) ";
-            getline(cin, name);
-            cout << "Введите новое значение: ";
-            getline(cin, new_data);
-            cout << "Введите старое значение: ";
-            getline(cin, old_data);
-            New_data data1(name, name_list, old_data, new_data, id);
-            data1.change_data(name, name_list, old_data, new_data, id);
+
+            std::cout << "Введите id: ";
+            if (!(std::cin >> id))
+            {
+                std::cin.clear();
+                std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+                std::cout << "Ошибка ввода! Введите число.\n";
+                continue;
+            }
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+
+            std::cout << "Введите название книги: ";
+            std::getline(std::cin, name);
+            if (name.empty())
+            {
+                std::cout << "Название книги не может быть пустым!\n";
+                continue;
+            }
+
+            std::cout << "Введите автора: ";
+            std::getline(std::cin, author);
+            if (author.empty())
+            {
+                std::cout << "Автор не может быть пустым!\n";
+                continue;
+            }
+
+            std::cout << "Введите жанр: ";
+            std::getline(std::cin, genre);
+            if (genre.empty())
+            {
+                std::cout << "Жанр не может быть пустым!\n";
+                continue;
+            }
+
+            std::cout << "Введите год издания: ";
+            if (!(std::cin >> year))
+            {
+                std::cin.clear();
+                std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+                std::cout << "Ошибка ввода! Введите число.\n";
+                continue;
+            }
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+
+            Book book(id, name, author, genre, name_list, year);
+            if (book.add_book_to_list(id, name_list, name, author, genre, year))
+                std::cout << "Список обновлен!\n";
             continue;
         }
-        else if (choice == 4) // Если выбран выход
+
+        if (choice == 3)
         {
-            cout << "Выход из программы..." << endl;
+            std::cout << "Введите название списка: ";
+            std::getline(std::cin, name_list);
+            if (name_list.empty())
+            {
+                std::cout << "Название списка не может быть пустым!\n";
+                continue;
+            }
+
+            std::cout << "Введите id книги: ";
+            if (!(std::cin >> id))
+            {
+                std::cin.clear();
+                std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+                std::cout << "Ошибка ввода! Введите число.\n";
+                continue;
+            }
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+
+            std::cout << "Введите поле (name, genre, year, author): ";
+            std::getline(std::cin, name);
+            if (name != "name" && name != "genre" && name != "year" && name != "author")
+            {
+                std::cout << "Ошибка: неизвестное поле.\n";
+                continue;
+            }
+
+            std::cout << "Введите новое значение: ";
+            std::getline(std::cin, new_data);
+            if (new_data.empty())
+            {
+                std::cout << "Новое значение не может быть пустым!\n";
+                continue;
+            }
+
+            std::cout << "Введите старое значение: ";
+            std::getline(std::cin, old_data);
+
+            New_data data(name, name_list, old_data, new_data, id);
+            if (data.change_data(name, name_list, old_data, new_data, id))
+                std::cout << "Книга обновлена!\n";
+            continue;
+        }
+
+        if (choice == 4)
+        {
+            std::cout << "Выход из программы...\n";
             break;
         }
-        else if (choice == 5) // Если выбрана программа
+
+        if (choice == 5)
         {
-            cout << "Программа для создания списка книг." << endl;
-            cout << "Автор: Женя Бородин" << endl;
-            cout << "Версия: 1.0" << endl;
+            std::cout << "Программа для создания списка книг.\n"
+                      << "Автор: Женя Бородин\n"
+                      << "Версия: 1.0\n";
             continue;
         }
-        else if (choice == 6) // Если выбрано изменение названия списка
+
+        if (choice == 6)
         {
-            cout << "Введите старое название списка: ";
-            getline(cin, old_name_list);
-            cout << "Введите новое название списка: ";
-            getline(cin, new_name_list);
-            List list1(old_name_list, new_name_list);
-            list1.change_name_list(old_name_list, new_name_list);
-            cout << "Название списка изменено!\n";
+            std::cout << "Введите старое название списка: ";
+            std::getline(std::cin, old_name_list);
+            if (old_name_list.empty())
+            {
+                std::cout << "Старое название не может быть пустым!\n";
+                continue;
+            }
+
+            std::cout << "Введите новое название списка: ";
+            std::getline(std::cin, new_name_list);
+            if (new_name_list.empty())
+            {
+                std::cout << "Новое название не может быть пустым!\n";
+                continue;
+            }
+
+            List list(old_name_list, new_name_list);
+            if (list.change_name_list(old_name_list, new_name_list))
+                std::cout << "Название списка изменено!\n";
             continue;
         }
+
+        std::cout << "Ошибка: неизвестный пункт меню.\n";
     }
+
     return 0;
 }

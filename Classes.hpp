@@ -1,121 +1,228 @@
-#pragma once          // Для того, чтобы компилятор не включал этот файл дважды
-#include <iostream>   // Для ввода/вывода (cout, cin)
-#include <vector>     // Для работы с динамическими массивами
-#include <string>     // Для работы со строками
-#include <fstream>    // Для работы с файлами
-#include <filesystem> // Для работы с файловой системой
-#include "json.hpp"   // Для работы с JSON
+#pragma once
 
-using namespace std;
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <string>
+#include "json.hpp"
+
 using json = nlohmann::json;
 namespace fs = std::filesystem;
+
 class Book
 {
-private:              // Поля доступны внутри класса и в наследниках
-    int id;           // Идентификатор книги
-    string name;      // Имя книги
-    string author;    // Автор книги
-    string genre;     // Жанр книги
-    string name_list; // Название списка книг
-    int year;         // Год издания книги
-
 public:
-    // Конструктор
-    Book(const int &id, const string &name, const string &author, const string &genre, const string &name_list, int year) : id(id), name(name), author(author), genre(genre), name_list(name_list), year(year) {}
+    Book(const int& id, const std::string& name, const std::string& author,
+         const std::string& genre, const std::string& name_list, int year)
+        : id(id), name(name), author(author), genre(genre), name_list(name_list), year(year) {}
 
-    // Добавление книги в список
-    void add_book(const int &id, const string &name, const string &author, const string &genre, const string &name_list, int year)
+    bool add_book(const int& id, const std::string& name, const std::string& author,
+                  const std::string& genre, const std::string& name_list, int year)
     {
-        json j1 = json::array();
-        json book1;
-        book1["id"] = id,
-        book1["name"] = name;
-        book1["year"] = year;
-        book1["author"] = author;
-        book1["genre"] = genre;
-        j1.push_back(book1);
-        ofstream file(name_list + ".json"); // Создаем файл .json в режиме записи
-        file << j1.dump(4);                 // превращаем json объекты в строку
-        file.close();
+        json books = json::array();
+        json book{{"id", id}, {"name", name}, {"year", year},
+                  {"author", author}, {"genre", genre}};
+        books.push_back(book);
+        return write_json(name_list, books);
     }
-    void add_book_to_list(const int &id, const string &name_list, const string &name, const string &author, const string &genre, int year)
-    {
-        ifstream file(name_list + ".json"); // Открываем файл для чтения
-        json j1;
-        if (file.is_open())
-        {
-            file >> j1;
-            file.close();
-        } // Если файл открыт успешно
 
-        json book1;
-        book1["id"] = id,
-        book1["name"] = name;
-        book1["year"] = year;
-        book1["author"] = author;
-        book1["genre"] = genre;
-        j1.push_back(book1);
-        ofstream out(name_list + ".json"); // Создаем файл .json в режиме записи
-        if (out.is_open())
+    bool add_book_to_list(const int& id, const std::string& name_list,
+                          const std::string& name, const std::string& author,
+                          const std::string& genre, int year)
+    {
+        json books = json::array();
+        const std::string filename = name_list + ".json";
+        std::ifstream input(filename);
+
+        if (!input.is_open())
         {
-            out << j1.dump(4); // превращаем json объекты в строку
-            file.close();
+            std::cerr << "Ошибка: список не найден: " << filename << '\n';
+            return false;
         }
-        else if (out.fail())
+
+        try
         {
-            cout << "Ошибка при открытии файла" << endl;
+            input >> books;
         }
+        catch (const json::parse_error& e)
+        {
+            std::cerr << "Ошибка: некорректный JSON: " << e.what() << '\n';
+            return false;
+        }
+
+        if (!books.is_array())
+        {
+            std::cerr << "Ошибка: файл списка должен содержать JSON-массив.\n";
+            return false;
+        }
+
+        json book{{"id", id}, {"name", name}, {"year", year},
+                  {"author", author}, {"genre", genre}};
+        books.push_back(book);
+        return write_json(name_list, books);
+    }
+
+private:
+    int id;
+    std::string name;
+    std::string author;
+    std::string genre;
+    std::string name_list;
+    int year;
+
+    static bool write_json(const std::string& name_list, const json& data)
+    {
+        std::ofstream output(name_list + ".json");
+        if (!output.is_open())
+        {
+            std::cerr << "Ошибка: не удалось открыть файл для записи.\n";
+            return false;
+        }
+
+        output << data.dump(4);
+        if (!output.good())
+        {
+            std::cerr << "Ошибка: не удалось записать файл.\n";
+            return false;
+        }
+        return true;
     }
 };
 
 class List
 {
-private:
-    string new_name_list;
-    string old_name_list;
-
 public:
-    List(const string &new_name_list, const string &old_name_list) : new_name_list(new_name_list), old_name_list(old_name_list) {}
+    List(const std::string& new_name_list, const std::string& old_name_list)
+        : new_name_list(new_name_list), old_name_list(old_name_list) {}
 
-    void change_name_list(const string &old_name_list, const string &new_name_list)
+    bool change_name_list(const std::string& old_name_list,
+                          const std::string& new_name_list)
     {
-        fs::rename(old_name_list + ".json", new_name_list + ".json");
+        try
+        {
+            fs::rename(old_name_list + ".json", new_name_list + ".json");
+            return true;
+        }
+        catch (const fs::filesystem_error& e)
+        {
+            std::cerr << "Ошибка переименования списка: " << e.what() << '\n';
+            return false;
+        }
     }
-};
-class New_data // Класс для работы с данными
-{
+
 private:
-    string name;
-    string old_name;
-    string new_name;
-    string name_json;
-    int target_id;
+    std::string new_name_list;
+    std::string old_name_list;
+};
 
+class New_data
+{
 public:
-    New_data(const string &name, const string &name_json, const string &old_name, const string &new_name, const int &target_id) : name(name), old_name(old_name), new_name(new_name), target_id(target_id) {}
+    New_data(const std::string& name, const std::string& name_json,
+             const std::string& old_name, const std::string& new_name,
+             const int& target_id)
+        : name(name), name_json(name_json), old_name(old_name),
+          new_name(new_name), target_id(target_id) {}
 
-    void change_data(const string &name, const string &name_json, const string &old_name, const string &new_name, const int &target_id)
+    bool change_data(const std::string& name, const std::string& name_json,
+                     const std::string& old_name, const std::string& new_name,
+                     const int& target_id)
     {
-        ifstream file(name_json + ".json"); // Открываем файл для чтения
-        json j;
-        if (file.is_open())
+        std::ifstream input(name_json + ".json");
+        if (!input.is_open())
         {
-            file >> j; // Считываем данные из файла в объект json
-            file.close();
+            std::cerr << "Ошибка: не удалось открыть список.\n";
+            return false;
         }
-        else
+
+        json books;
+        try
         {
-            cout << "Ошибка при открытии файла" << endl;
+            input >> books;
         }
-        for (auto &book : j)
+        catch (const json::parse_error& e)
         {
-            if (book["id"] == target_id)
+            std::cerr << "Ошибка: некорректный JSON: " << e.what() << '\n';
+            return false;
+        }
+
+        if (!books.is_array())
+        {
+            std::cerr << "Ошибка: файл списка должен содержать JSON-массив.\n";
+            return false;
+        }
+
+        bool changed = false;
+        for (auto& book : books)
+        {
+            if (!book.contains("id") || book["id"] != target_id)
+                continue;
+
+            if (!book.contains(name))
+            {
+                std::cerr << "Ошибка: неизвестное поле: " << name << '\n';
+                return false;
+            }
+
+            if (book[name].is_string() && book[name].get<std::string>() != old_name)
+            {
+                std::cerr << "Ошибка: старое значение не совпадает.\n";
+                return false;
+            }
+
+            if (name == "year")
+            {
+                try
+                {
+                    book[name] = std::stoi(new_name);
+                }
+                catch (const std::invalid_argument&)
+                {
+                    std::cerr << "Ошибка: год должен быть числом.\n";
+                    return false;
+                }
+                catch (const std::out_of_range&)
+                {
+                    std::cerr << "Ошибка: год выходит за допустимый диапазон.\n";
+                    return false;
+                }
+            }
+            else
             {
                 book[name] = new_name;
-                ofstream file(name_json + ".json"); // Открываем файл для записи
-                file << j.dump(4);                  // Преобразуем объект json в строку и записываем в файл
-                file.close();
             }
+
+            changed = true;
+            break;
         }
-    };
+
+        if (!changed)
+        {
+            std::cerr << "Ошибка: книга с указанным ID не найдена.\n";
+            return false;
+        }
+
+        std::ofstream output(name_json + ".json");
+        if (!output.is_open())
+        {
+            std::cerr << "Ошибка: не удалось открыть список для записи.\n";
+            return false;
+        }
+
+        output << books.dump(4);
+        if (!output.good())
+        {
+            std::cerr << "Ошибка: не удалось сохранить изменения.\n";
+            return false;
+        }
+
+        return true;
+    }
+
+private:
+    std::string name;
+    std::string name_json;
+    std::string old_name;
+    std::string new_name;
+    int target_id;
 };
